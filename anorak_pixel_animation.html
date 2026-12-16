@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anorak's Library</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a0a15;
+            overflow: hidden;
+        }
+        
+        canvas {
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+            display: block;
+            width: 100vw;
+            height: 100vh;
+            object-fit: contain;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="anorakCanvas" width="160" height="120"></canvas>
+
+    <script>
+        const canvas = document.getElementById('anorakCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+        
+        let frame = 0;
+        
+        function setPixel(x, y, color) {
+            if (x >= 0 && x < 160 && y >= 0 && y < 120) {
+                ctx.fillStyle = color;
+                ctx.fillRect(Math.floor(x), Math.floor(y), 1, 1);
+            }
+        }
+        
+        function fillRect(x, y, w, h, color) {
+            for (let px = 0; px < w; px++) {
+                for (let py = 0; py < h; py++) {
+                    setPixel(Math.floor(x) + px, Math.floor(y) + py, color);
+                }
+            }
+        }
+        
+        const colors = {
+            bg: '#0a0a15',
+            wallDark: '#1a1020',
+            wallMid: '#241828',
+            wallLight: '#2e1f30',
+            stoneDark: '#332038',
+            
+            woodDark: '#2d1810',
+            woodMid: '#3d2414',
+            woodLight: '#4a2c17',
+            tableScar: '#1a0f08',
+            
+            robeDark: '#0c2847',
+            robeMid: '#1a4b8c',
+            robeLight: '#2563eb',
+            
+            beardDark: '#c0c0c0',
+            beardLight: '#e5e7eb',
+            
+            skin: '#d4a574',
+            skinDark: '#b8935d',
+            
+            bookBrown: '#654321',
+            bookRed: '#7c2d12',
+            bookBlue: '#1e3a8a',
+            bookGreen: '#166534',
+            bookSpine: '#4a2c17',
+            bookPage: '#f5f5dc',
+            
+            potionGreen: '#059669',
+            potionBlue: '#1e40af',
+            potionRed: '#dc2626',
+            potionGlow: '#34d399',
+            
+            dragonBody: '#1a1a1a',
+            dragonEye: '#dc2626',
+            dragonEyeBright: '#ef4444',
+            
+            flameDark: '#dc2626',
+            flameMid: '#f59e0b',
+            flameLight: '#fbbf24',
+            
+            candleWax: '#fef3c7'
+        };
+        
+        function drawBackground() {
+            fillRect(0, 0, 160, 120, colors.bg);
+            
+            // Stone wall with medieval texture
+            for (let x = 0; x < 160; x += 6) {
+                for (let y = 0; y < 85; y += 6) {
+                    const variation = Math.sin(x * 0.1 + y * 0.1) * 0.5 + 0.5;
+                    let stoneColor = colors.wallDark;
+                    if (variation > 0.4) stoneColor = colors.wallMid;
+                    if (variation > 0.7) stoneColor = colors.wallLight;
+                    fillRect(x, y, 6, 6, stoneColor);
+                    
+                    // Stone mortar lines
+                    if (x > 0) fillRect(x, y, 1, 6, colors.stoneDark);
+                    if (y > 0) fillRect(x, y, 6, 1, colors.stoneDark);
+                }
+            }
+            
+            // Floor stones
+            for (let x = 0; x < 160; x += 10) {
+                for (let y = 85; y < 120; y += 10) {
+                    const floorShade = ((x + y) % 20 === 0) ? colors.stoneDark : colors.wallDark;
+                    fillRect(x, y, 10, 10, floorShade);
+                    fillRect(x, y, 10, 1, colors.bg);
+                    fillRect(x, y, 1, 10, colors.bg);
+                }
+            }
+        }
+        
+        function drawDragonPainting() {
+            // Large dragon painting on back wall
+            const paintingX = 100;
+            const paintingY = 10;
+            const paintingW = 50;
+            const paintingH = 35;
+            
+            // Ornate frame
+            fillRect(paintingX - 2, paintingY - 2, paintingW + 4, paintingH + 4, colors.woodDark);
+            fillRect(paintingX - 1, paintingY - 1, paintingW + 2, paintingH + 2, colors.woodMid);
+            fillRect(paintingX, paintingY, paintingW, paintingH, colors.bg);
+            
+            // Large detailed dragon silhouette
+            // Dragon body
+            fillRect(paintingX + 15, paintingY + 18, 25, 12, colors.dragonBody);
+            fillRect(paintingX + 10, paintingY + 22, 35, 8, colors.dragonBody);
+            
+            // Dragon head
+            fillRect(paintingX + 8, paintingY + 15, 15, 10, colors.dragonBody);
+            fillRect(paintingX + 5, paintingY + 18, 8, 6, colors.dragonBody);
+            
+            // Dragon wings
+            fillRect(paintingX + 18, paintingY + 8, 12, 15, colors.dragonBody);
+            fillRect(paintingX + 25, paintingY + 12, 8, 10, colors.dragonBody);
+            fillRect(paintingX + 30, paintingY + 15, 6, 8, colors.dragonBody);
+            
+            // Dragon tail
+            fillRect(paintingX + 35, paintingY + 25, 10, 6, colors.dragonBody);
+            fillRect(paintingX + 40, paintingY + 28, 6, 4, colors.dragonBody);
+            
+            // Animated glowing eyes
+            const eyePulse = Math.sin(frame * 0.08) * 0.4 + 0.6;
+            const eyeColor = eyePulse > 0.8 ? colors.dragonEyeBright : colors.dragonEye;
+            setPixel(paintingX + 10, paintingY + 18, eyeColor);
+            setPixel(paintingX + 12, paintingY + 18, eyeColor);
+            
+            // Eye glow effect
+            if (eyePulse > 0.7) {
+                setPixel(paintingX + 9, paintingY + 17, colors.dragonEye);
+                setPixel(paintingX + 13, paintingY + 17, colors.dragonEye);
+                setPixel(paintingX + 9, paintingY + 19, colors.dragonEye);
+                setPixel(paintingX + 13, paintingY + 19, colors.dragonEye);
+            }
+        }
+        
+        function drawScarredTable() {
+            // Main table surface
+            fillRect(40, 75, 80, 12, colors.woodMid);
+            fillRect(40, 87, 80, 6, colors.woodDark);
+            
+            // Wood grain
+            for (let x = 42; x < 118; x += 4) {
+                setPixel(x, 77, colors.woodLight);
+                setPixel(x + 1, 79, colors.woodLight);
+                setPixel(x + 2, 81, colors.woodLight);
+            }
+            
+            // Table scars and burn marks
+            fillRect(55, 76, 8, 2, colors.tableScar);
+            fillRect(75, 78, 6, 1, colors.tableScar);
+            fillRect(95, 77, 4, 3, colors.tableScar);
+            fillRect(110, 79, 5, 2, colors.tableScar);
+            
+            // Circular potion stains
+            fillRect(68, 80, 3, 3, colors.potionGreen);
+            fillRect(88, 82, 2, 2, colors.potionRed);
+            fillRect(102, 81, 2, 2, colors.potionBlue);
+            
+            // Table legs
+            fillRect(45, 93, 6, 25, colors.woodDark);
+            fillRect(109, 93, 6, 25, colors.woodDark);
+            fillRect(46, 94, 4, 23, colors.woodMid);
+            fillRect(110, 94, 4, 23, colors.woodMid);
+        }
+        
+        function drawSpellbooks() {
+            // Large open spellbook (Anorak is reading)
+            fillRect(70, 65, 20, 14, colors.bookBrown);
+            fillRect(70, 65, 9, 14, colors.bookPage);
+            fillRect(81, 65, 9, 14, colors.bookPage);
+            fillRect(79, 65, 2, 14, colors.bookSpine);
+            
+            // Text lines on pages
+            for (let i = 0; i < 10; i++) {
+                const lineY = 67 + i;
+                fillRect(72, lineY, 6, 1, colors.bg);
+                fillRect(83, lineY, 5, 1, colors.bg);
+            }
+            
+            // Dusty closed books stacked
+            fillRect(45, 70, 12, 8, colors.bookRed);
+            fillRect(45, 70, 1, 8, colors.bookSpine);
+            fillRect(45, 62, 10, 8, colors.bookBlue);
+            fillRect(45, 62, 1, 8, colors.bookSpine);
+            
+            fillRect(100, 68, 14, 10, colors.bookGreen);
+            fillRect(100, 68, 1, 10, colors.bookSpine);
+            fillRect(102, 60, 11, 8, colors.bookBrown);
+            fillRect(102, 60, 1, 8, colors.bookSpine);
+            
+            // Dust particles (animated)
+            if (frame % 40 < 20) {
+                setPixel(48, 58, colors.wallLight);
+                setPixel(105, 56, colors.wallLight);
+                setPixel(52, 59, colors.wallLight);
+            }
+            if ((frame + 10) % 40 < 20) {
+                setPixel(50, 57, colors.wallLight);
+                setPixel(107, 55, colors.wallLight);
+            }
+        }
+        
+        function drawPotionMixing() {
+            // Multiple potion bottles
+            const potionBubble = Math.sin(frame * 0.1) * 1.5;
+            
+            // Active mixing bottle (green)
+            fillRect(115, Math.floor(58 + potionBubble), 5, 18, colors.potionGreen);
+            fillRect(116, Math.floor(55 + potionBubble), 3, 5, colors.potionGlow);
+            setPixel(117, Math.floor(54 + potionBubble), colors.candleWax);
+            
+            // Bubbles rising
+            const bubbleY1 = Math.floor(65 + potionBubble - (frame % 30));
+            const bubbleY2 = Math.floor(68 + potionBubble - ((frame + 15) % 30));
+            if (bubbleY1 > 55 && bubbleY1 < 75) setPixel(117, bubbleY1, colors.potionGlow);
+            if (bubbleY2 > 55 && bubbleY2 < 75) setPixel(118, bubbleY2, colors.potionGlow);
+            
+            // Other potion bottles
+            fillRect(125, 60, 4, 16, colors.potionBlue);
+            setPixel(126, 59, colors.candleWax);
+            
+            fillRect(132, 62, 3, 14, colors.potionRed);
+            setPixel(133, 61, colors.candleWax);
+            
+            // Mortar and pestle
+            fillRect(140, 70, 6, 4, colors.stoneDark);
+            fillRect(141, 69, 4, 2, colors.wallLight);
+            setPixel(145, 68, colors.woodDark); // pestle handle
+            
+            // Ingredient powders
+            setPixel(142, 71, colors.potionGreen);
+            setPixel(143, 72, colors.potionRed);
+        }
+        
+        function drawAnorakSitting() {
+            // Anorak hunched over the table
+            const breathe = Math.sin(frame * 0.06) * 0.8;
+            const baseX = 75;
+            const baseY = Math.floor(45 + breathe);
+            
+            // Seated posture - body lower, more hunched
+            fillRect(baseX, baseY + 25, 18, 25, colors.robeMid);
+            fillRect(baseX - 2, baseY + 30, 22, 20, colors.robeMid);
+            
+            // Robe shading
+            fillRect(baseX, baseY + 25, 3, 25, colors.robeDark);
+            fillRect(baseX + 15, baseY + 30, 3, 20, colors.robeLight);
+            
+            // Hood (more forward, hunched posture)
+            fillRect(baseX + 3, baseY + 5, 12, 18, colors.robeMid);
+            fillRect(baseX + 1, baseY + 10, 16, 15, colors.robeMid);
+            fillRect(baseX + 1, baseY + 10, 3, 15, colors.robeDark);
+            
+            // Face partially visible in hood
+            fillRect(baseX + 6, baseY + 12, 6, 5, colors.skin);
+            fillRect(baseX + 7, baseY + 11, 4, 2, colors.skinDark);
+            
+            // Eyes focused on book
+            setPixel(baseX + 7, baseY + 13, colors.bg);
+            setPixel(baseX + 10, baseY + 13, colors.bg);
+            
+            // Long flowing beard
+            fillRect(baseX + 5, baseY + 17, 8, 6, colors.beardLight);
+            fillRect(baseX + 6, baseY + 20, 6, 8, colors.beardLight);
+            fillRect(baseX + 7, baseY + 25, 4, 6, colors.beardDark);
+            
+            // Beard flow details
+            for (let i = 0; i < 6; i++) {
+                setPixel(baseX + 6 + i, baseY + 18 + (i % 2), colors.beardLight);
+                setPixel(baseX + 7 + i, baseY + 22 + (i % 3), colors.beardDark);
+            }
+            
+            // Arms positioned for reading/mixing
+            const armSway = Math.sin(frame * 0.08) * 1;
+            
+            // Left arm reaching for potion
+            fillRect(baseX + 18, baseY + 20, 12, 8, colors.robeMid);
+            fillRect(baseX + 25 + Math.floor(armSway), baseY + 25, 8, 6, colors.skin);
+            fillRect(baseX + 26 + Math.floor(armSway), baseY + 26, 6, 4, colors.skinDark);
+            
+            // Right arm over book (reading/writing)
+            fillRect(baseX - 8, baseY + 18, 10, 10, colors.robeMid);
+            fillRect(baseX - 12, baseY + 25, 8, 6, colors.skin);
+            fillRect(baseX - 11, baseY + 26, 6, 4, colors.skinDark);
+        }
+        
+        function drawCandles() {
+            // Candle providing reading light
+            fillRect(25, 50, 4, 20, colors.candleWax);
+            fillRect(24, 70, 6, 3, colors.woodDark);
+            
+            // Realistic flame flicker
+            const flicker = Math.sin(frame * 0.2 + Math.sin(frame * 0.4)) * 1.5 + Math.random() * 0.5;
+            const flameH = Math.floor(8 + flicker);
+            
+            fillRect(25, 42 - flameH, 4, flameH, colors.flameDark);
+            fillRect(26, 41 - flameH, 2, flameH - 1, colors.flameMid);
+            if (flameH > 6) setPixel(27, 40 - flameH, colors.flameLight);
+            
+            // Wax drips
+            setPixel(24, 55, colors.candleWax);
+            setPixel(29, 58, colors.candleWax);
+            setPixel(25, 62, colors.candleWax);
+            
+            // Candlelight illumination on nearby objects
+            if (frame % 12 < 6) {
+                setPixel(30, 52, colors.flameDark);
+                setPixel(35, 58, colors.flameDark);
+                setPixel(28, 65, colors.flameDark);
+            }
+        }
+        
+        function animate() {
+            drawBackground();
+            drawDragonPainting();
+            drawScarredTable();
+            drawSpellbooks();
+            drawPotionMixing();
+            drawAnorakSitting();
+            drawCandles();
+            
+            frame++;
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+    </script>
+</body>
+</html>
